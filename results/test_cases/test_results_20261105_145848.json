@@ -1,0 +1,147 @@
+{
+  "TC-01_AST": {
+    "status": "EXECUTED",
+    "output": {
+      "parser_loaded": true,
+      "num_nodes": 34,
+      "dangerous_calls": [
+        {
+          "function": "strcpy",
+          "line": 4
+        }
+      ],
+      "dangerous_lines": [
+        4
+      ],
+      "feature_vector_length": 18
+    }
+  },
+  "TC-02_YARA": {
+    "status": "EXECUTED",
+    "output": {
+      "rules_compiled": true,
+      "match_count": 3,
+      "matches": [
+        {
+          "rule": "CWE119_BufferOverflow_strcpy",
+          "cwe": "CWE-119",
+          "severity": "HIGH",
+          "severity_int": 3,
+          "description": "Unsafe strcpy usage without bounds checking",
+          "strings": [
+            "strcpy("
+          ]
+        },
+        {
+          "rule": "CWE120_BufferCopy_NoBoundsCheck",
+          "cwe": "CWE-120",
+          "severity": "HIGH",
+          "severity_int": 3,
+          "description": "Buffer copy without checking size of input",
+          "strings": [
+            "strcpy("
+          ]
+        },
+        {
+          "rule": "CWE787_OOBWrite_strcpy",
+          "cwe": "CWE-787",
+          "severity": "HIGH",
+          "severity_int": 3,
+          "description": "Unbounded write into fixed size buffer",
+          "strings": [
+            "char ",
+            "strcpy("
+          ]
+        }
+      ]
+    }
+  },
+  "TC-03_GNN": {
+    "status": "EXECUTED",
+    "output": {
+      "model_loaded": true,
+      "prediction": {
+        "probability": 0.24891069531440735,
+        "is_vulnerable": false,
+        "source": "gnn"
+      }
+    }
+  },
+  "TC-04_CODEBERT": {
+    "status": "EXECUTED",
+    "output": {
+      "binary_model_loaded": true,
+      "prediction": {
+        "probability": 0.006505296099931002,
+        "is_vulnerable": false,
+        "cwe_prediction": "Unknown",
+        "cwe_confidence": 0.0,
+        "source": "codebert"
+      }
+    }
+  },
+  "TC-05_ENSEMBLE": {
+    "status": "EXECUTED",
+    "output": {
+      "final_score": 0.223,
+      "verdict": "VULNERABLE",
+      "cwe": "CWE-119",
+      "individual_scores": {
+        "codebert": 0.006505296099931002,
+        "yara": 0.9500000000000001,
+        "ast": 0.15,
+        "gnn": 0.24891069531440735
+      },
+      "yara_matches": [
+        {
+          "rule": "CWE119_BufferOverflow_strcpy",
+          "cwe": "CWE-119",
+          "severity": "HIGH",
+          "severity_int": 3,
+          "description": "Unsafe strcpy usage without bounds checking",
+          "strings": [
+            "strcpy("
+          ]
+        },
+        {
+          "rule": "CWE120_BufferCopy_NoBoundsCheck",
+          "cwe": "CWE-120",
+          "severity": "HIGH",
+          "severity_int": 3,
+          "description": "Buffer copy without checking size of input",
+          "strings": [
+            "strcpy("
+          ]
+        },
+        {
+          "rule": "CWE787_OOBWrite_strcpy",
+          "cwe": "CWE-787",
+          "severity": "HIGH",
+          "severity_int": 3,
+          "description": "Unbounded write into fixed size buffer",
+          "strings": [
+            "char ",
+            "strcpy("
+          ]
+        }
+      ],
+      "dangerous_lines": [
+        4
+      ]
+    }
+  },
+  "TC-06_SAFE_CODE": {
+    "status": "EXECUTED",
+    "output": {
+      "final_score": 0.0594,
+      "verdict": "SAFE",
+      "individual_scores": {
+        "codebert": 0.004309659358114004,
+        "yara": 0.0,
+        "ast": 0.15,
+        "gnn": 0.16900129616260529
+      },
+      "yara_matches": []
+    }
+  }
+}

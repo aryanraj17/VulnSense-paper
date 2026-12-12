@@ -1,0 +1,53 @@
+{
+    "evaluation": {
+        "dataset": "data/processed/test.json",
+        "total_samples": 3675,
+        "safe_samples": 2205,
+        "vulnerable_samples": 1470,
+        "device_codebert": "cpu",
+        "device_gnn": "cpu",
+        "codebert_temperature": 1.5,
+        "averaging_method": "weighted",
+        "classification_threshold": 0.5
+    },
+    "models": {
+        "GraphCodeBERT": {
+            "model": "GraphCodeBERT",
+            "samples": 3675,
+            "accuracy": 0.9327891156462585,
+            "precision_weighted": 0.9328794308975735,
+            "recall_weighted": 0.9327891156462585,
+            "f1_weighted": 0.9325083357168918,
+            "precision_binary": 0.9358517462580185,
+            "recall_binary": 0.8931972789115646,
+            "f1_binary": 0.9140271493212669,
+            "roc_auc": 0.9719402409489875,
+            "balanced_accuracy": 0.9261904761904762,
+            "confusion_matrix": {
+                "TN": 2115,
+                "FP": 90,
+                "FN": 157,
+                "TP": 1313
+            }
+        },
+        "GraphSAGE": {
+            "model": "GraphSAGE",
+            "samples": 3675,
+            "accuracy": 0.6819047619047619,
+            "precision_weighted": 0.6862222222222223,
+            "recall_weighted": 0.6819047619047619,
+            "f1_weighted": 0.6835099523409027,
+            "precision_binary": 0.5955555555555555,
+            "recall_binary": 0.638095238095238,
+            "f1_binary": 0.6160919540229886,
+            "roc_auc": 0.7253820167522791,
+            "balanced_accuracy": 0.6746031746031746,
+            "confusion_matrix": {
+                "TN": 1568,
+                "FP": 637,
+                "FN": 532,
+                "TP": 938
+            }
+        }
+    }
+}

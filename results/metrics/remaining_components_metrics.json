@@ -1,0 +1,70 @@
+{
+    "evaluation": {
+        "dataset": "data/processed/test.json",
+        "total_samples": 3675,
+        "safe_samples": 2205,
+        "vulnerable_samples": 1470,
+        "threshold": 0.5,
+        "codebert_temperature": 1.5,
+        "codebert_probability_recovery": "Inverse temperature scaling followed by CodeBERTScanner calibration",
+        "gnn_probabilities_source": "results/metrics/model_predictions.csv",
+        "model_retraining": false,
+        "weights": {
+            "codebert": 0.5,
+            "gnn": 0.25,
+            "yara": 0.15,
+            "ast": 0.1
+        },
+        "ensemble_yara_override_enabled": true
+    },
+    "models": {
+        "YARA": {
+            "model": "Custom YARA Rules",
+            "samples": 3675,
+            "accuracy": 0.6008163265306122,
+            "precision_binary": 0.5054151624548736,
+            "recall_binary": 0.09523809523809523,
+            "f1_binary": 0.16027475672581568,
+            "roc_auc": 0.5167522791429497,
+            "balanced_accuracy": 0.5165532879818594,
+            "confusion_matrix": {
+                "TN": 2068,
+                "FP": 137,
+                "FN": 1330,
+                "TP": 140
+            }
+        },
+        "AST": {
+            "model": "AST Heuristics",
+            "samples": 3675,
+            "accuracy": 0.611156462585034,
+            "precision_binary": 0.7070707070707071,
+            "recall_binary": 0.047619047619047616,
+            "f1_binary": 0.08922880815806246,
+            "roc_auc": 0.6193837444274761,
+            "balanced_accuracy": 0.517233560090703,
+            "confusion_matrix": {
+                "TN": 2176,
+                "FP": 29,
+                "FN": 1400,
+                "TP": 70
+            }
+        },
+        "VulnSense_Ensemble": {
+            "model": "VulnSense Ensemble",
+            "samples": 3675,
+            "accuracy": 0.9118367346938776,
+            "precision_binary": 0.9128242074927954,
+            "recall_binary": 0.861904761904762,
+            "f1_binary": 0.8866340097970609,
+            "roc_auc": 0.9573600505962022,
+            "balanced_accuracy": 0.903514739229025,
+            "confusion_matrix": {
+                "TN": 2084,
+                "FP": 121,
+                "FN": 203,
+                "TP": 1267
+            }
+        }
+    }
+}

@@ -1,0 +1,145 @@
+[
+  {
+    "id": 0,
+    "code": "void f(char *s) { char buf[64]; strcpy(buf, s); }",
+    "predicted_label": 1,
+    "correct_label": 1,
+    "feedback_type": "confirmed",
+    "confidence": 0.95,
+    "cwe": "CWE-119",
+    "timestamp": "2026-03-22T10:56:22.755784",
+    "used_for_training": false
+  },
+  {
+    "id": 1,
+    "code": "int add(int a, int b) { return a + b; }",
+    "predicted_label": 1,
+    "correct_label": 0,
+    "feedback_type": "false_positive",
+    "confidence": 0.82,
+    "cwe": "Safe",
+    "timestamp": "2026-03-22T10:56:22.757783",
+    "used_for_training": false
+  },
+  {
+    "id": 2,
+    "code": "void f(char *s) { char buf[64]; strncpy(buf,s,63); }",
+    "predicted_label": 0,
+    "correct_label": 1,
+    "feedback_type": "false_negative",
+    "confidence": 0.45,
+    "cwe": "CWE-119",
+    "timestamp": "2026-03-22T10:56:22.758786",
+    "used_for_training": false
+  },
+  {
+    "id": 3,
+    "code": "void f(char *s) { char buf[64]; strcpy(buf, s); }",
+    "predicted_label": 1,
+    "correct_label": 1,
+    "feedback_type": "confirmed",
+    "confidence": 0.95,
+    "cwe": "CWE-119",
+    "timestamp": "2026-03-30T03:38:31.849792",
+    "used_for_training": false
+  },
+  {
+    "id": 4,
+    "code": "int add(int a, int b) { return a + b; }",
+    "predicted_label": 1,
+    "correct_label": 0,
+    "feedback_type": "false_positive",
+    "confidence": 0.82,
+    "cwe": "Safe",
+    "timestamp": "2026-03-30T03:38:31.851277",
+    "used_for_training": false
+  },
+  {
+    "id": 5,
+    "code": "void f(char *s) { char buf[64]; strncpy(buf,s,63); }",
+    "predicted_label": 0,
+    "correct_label": 1,
+    "feedback_type": "false_negative",
+    "confidence": 0.45,
+    "cwe": "CWE-119",
+    "timestamp": "2026-03-30T03:38:31.851592",
+    "used_for_training": false
+  },
+  {
+    "id": 6,
+    "code": "void f(char *s) { char buf[64]; strcpy(buf, s); }",
+    "predicted_label": 1,
+    "correct_label": 1,
+    "feedback_type": "confirmed",
+    "confidence": 0.95,
+    "cwe": "CWE-119",
+    "timestamp": "2026-03-30T04:52:44.599183",
+    "used_for_training": false
+  },
+  {
+    "id": 7,
+    "code": "int add(int a, int b) { return a + b; }",
+    "predicted_label": 1,
+    "correct_label": 0,
+    "feedback_type": "false_positive",
+    "confidence": 0.82,
+    "cwe": "Safe",
+    "timestamp": "2026-03-30T04:52:44.602182",
+    "used_for_training": false
+  },
+  {
+    "id": 8,
+    "code": "void f(char *s) { char buf[64]; strncpy(buf,s,63); }",
+    "predicted_label": 0,
+    "correct_label": 1,
+    "feedback_type": "false_negative",
+    "confidence": 0.45,
+    "cwe": "CWE-119",
+    "timestamp": "2026-03-30T04:52:44.603180",
+    "used_for_training": false
+  },
+  {
+    "id": 9,
+    "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nvoid vulnerable_function(char *input) {\n    char buffer[16];\n\n    // Buffer Overflow Vulnerability\n    strcpy(buffer, input);\n\n    printf(\"Copied input: %s\\n\", buffer);\n}\n\nint main(int argc, char *argv[]) {\n\n    if (argc < 2) {\n        printf(\"Usage: %s <input>\\n\", argv[0]);\n        return 1;\n    }\n\n    // Format String Vulnerability\n    printf(argv[1]);\n\n    // Integer Overflow Risk\n    int size = 1000000;\n    int *arr = (int *)malloc(",
+    "predicted_label": 1,
+    "correct_label": 1,
+    "feedback_type": "confirmed",
+    "confidence": 0.3577,
+    "cwe": "Unknown",
+    "timestamp": "2026-05-25T00:30:38.643752",
+    "used_for_training": false
+  },
+  {
+    "id": 10,
+    "code": "void f(char *s) { char buf[64]; strcpy(buf, s); }",
+    "predicted_label": 1,
+    "correct_label": 1,
+    "feedback_type": "confirmed",
+    "confidence": 0.95,
+    "cwe": "CWE-119",
+    "timestamp": "2026-06-07T10:32:16.311373",
+    "used_for_training": false
+  },
+  {
+    "id": 11,
+    "code": "int add(int a, int b) { return a + b; }",
+    "predicted_label": 1,
+    "correct_label": 0,
+    "feedback_type": "false_positive",
+    "confidence": 0.82,
+    "cwe": "Safe",
+    "timestamp": "2026-06-07T10:32:16.313996",
+    "used_for_training": false
+  },
+  {
+    "id": 12,
+    "code": "void f(char *s) { char buf[64]; strncpy(buf,s,63); }",
+    "predicted_label": 0,
+    "correct_label": 1,
+    "feedback_type": "false_negative",
+    "confidence": 0.45,
+    "cwe": "CWE-119",
+    "timestamp": "2026-06-07T10:32:16.317249",
+    "used_for_training": false
+  }
+]

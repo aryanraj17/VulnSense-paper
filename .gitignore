@@ -1,0 +1,40 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Data (too large)
+data/raw/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Models (too large)
+models/*.pkl
+models/*.pt
+models/*.bin
+models/*.dll
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+uploads/
+
+# Environment variables
+.env
+
+# Model weights (too large for GitHub)
+models/codebert/binary/
+models/codebert/multiclass/
+*.safetensors
+*.bin
+
+models/grammars/
+*.zip
