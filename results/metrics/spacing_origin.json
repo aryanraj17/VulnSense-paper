@@ -1,0 +1,20 @@
+{
+  "unique_vulnerable_functions": 8244,
+  "lines": {
+    "changed lines": {
+      "total": 27013,
+      "stray_space": 1685,
+      "stray_space_%": 6.2
+    },
+    "within 3 lines of a change": {
+      "total": 56747,
+      "stray_space": 48874,
+      "stray_space_%": 86.1
+    },
+    "further away": {
+      "total": 230298,
+      "stray_space": 22258,
+      "stray_space_%": 9.7
+    }
+  }
+}
