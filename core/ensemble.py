@@ -253,20 +253,20 @@ class EnsembleScanner:
             dangerous_lines = []
 
         self._ensure_gnn()
-        if self.gnn_scanner:
-            gnn_result = self.gnn_scanner.predict(code, lang)
+        gnn_result = self.gnn_scanner.predict(code, lang) if self.gnn_scanner else {}
+        if gnn_result.get('source') == 'gnn':
             scores['gnn'] = gnn_result['probability']
             details['gnn'] = gnn_result
             print(f"  GNN score        : {scores['gnn']:.3f}")
         else:
-            scores['gnn'] = scores['codebert']
-            details['gnn'] = {'source': 'codebert_fallback'}
+            # No real GNN score: leave it out instead of borrowing another detector's
+            details['gnn'] = {'source': 'unavailable'}
+            print("  GNN score        : not available, left out")
 
+        # Weighted average over the detectors that produced a score
         final_score = (
-            scores['codebert'] * WEIGHTS['codebert'] +
-            scores['gnn'] * WEIGHTS['gnn'] +
-            scores['yara'] * WEIGHTS['yara'] +
-            scores['ast'] * WEIGHTS['ast']
+            sum(scores[name] * WEIGHTS[name] for name in scores) /
+            sum(WEIGHTS[name] for name in scores)
         )
 
         yara_high = [
