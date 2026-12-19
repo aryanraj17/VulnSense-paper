@@ -24,7 +24,7 @@ rule CWE787_OOBWrite_strcpy
     strings:
         $unsafe1 = "strcpy(" ascii
         $unsafe2 = "sprintf(" ascii
-        $unsafe3 = "gets(" ascii
+        $unsafe3 = /\bgets\(/ ascii
         $buf1    = "char " ascii
         $buf2    = "wchar_t " ascii
 

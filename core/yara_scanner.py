@@ -20,6 +20,25 @@ SEVERITY_MAP = {
 }
 
 
+# Rules that react to the same thing. Each group counts once as evidence.
+RULE_GROUPS = {
+    'CWE119_BufferOverflow_strcpy'         : 'unsafe_copy',
+    'CWE120_BufferCopy_NoBoundsCheck'      : 'unsafe_copy',
+    'CWE787_OOBWrite_strcpy'               : 'unsafe_copy',
+    'CWE119_BufferOverflow_memcpy'         : 'memcpy_size',
+    'CWE119_OffByOne_LenPlusOne'           : 'memcpy_size',
+    'CWE119_OffByOne_memcpy'               : 'memcpy_size',
+    'CWE190_IntegerOverflow_MallocMultiply': 'malloc_size',
+    'CWE190_MallocMultiply_Direct'         : 'malloc_size',
+    'CWE787_OOBWrite_memset'               : 'malloc_size',
+    'CWE20_ImproperInput_FormatString'     : 'format_string',
+    'CWE20_FormatString_Direct'            : 'format_string',
+    'CWE416_UseAfterFree'                  : 'use_after_free',
+    'CWE416_UseAfterFree_Reassign'         : 'use_after_free',
+    'CWE89_SQLInjection_StringConcat'      : 'sql_injection',
+    'CWE89_SQLInjection_UserInput'         : 'sql_injection',
+}
+
 # Strings and characters are matched first, so "http://..." is not taken for a comment
 _COMMENT_OR_TEXT = re.compile(
     r"""
@@ -91,6 +110,7 @@ def scan_code(code: str, rules, ignore_comments: bool = True) -> list:
 
         results.append({
             'rule'        : match.rule,
+            'group'       : RULE_GROUPS.get(match.rule, match.rule),
             'cwe'         : cwe,
             'severity'    : severity,
             'severity_int': SEVERITY_MAP.get(severity, 0),
@@ -160,3 +180,12 @@ if __name__ == '__main__':
         names(real + ' /* check this, use strncpy( */') == names(real) != []
     )
     print(f"Comment test: {'PASSED' if ok else 'FAILED'}")
+
+    # One strcpy is one piece of evidence, and fgets() is not gets()
+    copy = scan_code('void f(char *s) { char b[9]; strcpy(b, s); }', rules)
+    safe = scan_code('void f(FILE *h) { char b[9]; fgets(b, 9, h); }', rules)
+    ok = (
+        len(copy) == 3 and len({m['group'] for m in copy}) == 1 and
+        'unsafe_copy' not in {m['group'] for m in safe}
+    )
+    print(f"Rule test: {'PASSED' if ok else 'FAILED'}")

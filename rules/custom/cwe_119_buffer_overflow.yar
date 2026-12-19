@@ -8,7 +8,7 @@ rule CWE119_BufferOverflow_strcpy
     strings:
         $unsafe1 = "strcpy(" ascii
         $unsafe2 = "strcat(" ascii
-        $unsafe3 = "gets(" ascii
+        $unsafe3 = /\bgets\(/ ascii
         $unsafe4 = "sprintf(" ascii
         $safe1   = "strncpy(" ascii
         $safe2   = "strncat(" ascii

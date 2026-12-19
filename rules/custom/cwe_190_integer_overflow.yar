@@ -26,8 +26,7 @@ rule CWE190_IntegerOverflow_Arithmetic
         $input1 = "argv" ascii
         $input2 = "atoi(" ascii
         $input3 = "strtol(" ascii
-        $arith1 = " * " ascii
-        $arith2 = " + " ascii
+        $arith1 = " + " ascii
         $check1 = "INT_MAX" ascii
         $check2 = "UINT_MAX" ascii
 

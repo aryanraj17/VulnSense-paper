@@ -2,7 +2,7 @@ rule CWE416_UseAfterFree
 {
     meta:
         cwe         = "CWE-416"
-        severity    = "HIGH"
+        severity    = "LOW"
         description = "Memory used after being freed"
 
     strings:

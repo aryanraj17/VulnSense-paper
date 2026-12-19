@@ -269,24 +269,27 @@ class EnsembleScanner:
             sum(WEIGHTS[name] for name in scores)
         )
 
-        yara_high = [
-            m for m in yara_matches
+        # Count groups, not rules: several rules can react to the same line
+        yara_high = {
+            m['group'] for m in yara_matches
             if m['severity'] in ('CRITICAL', 'HIGH')
-        ]
-        yara_medium = [
-            m for m in yara_matches
+        }
+        yara_medium = {
+            m['group'] for m in yara_matches
             if m['severity'] == 'MEDIUM'
-        ]
-        yara_format_string = [
+        } - yara_high
+        # Clear enough to flag a function by themselves
+        yara_direct = [
             m for m in yara_matches
             if 'FormatString' in m['rule']
+            or m['rule'] == 'CWE120_BufferCopy_NoBoundsCheck'
         ]
 
         yara_override = (
             len(yara_high) >= 2 or
             len(yara_medium) >= 3 or
             (len(yara_high) >= 1 and len(yara_medium) >= 1) or
-            len(yara_format_string) >= 1
+            len(yara_direct) >= 1
         )
 
         is_vulnerable = final_score > VULN_THRESHOLD or yara_override
@@ -349,7 +352,7 @@ class EnsembleScanner:
 
         scores = [severity_scores.get(m['severity'], 0.3) for m in matches]
         base = max(scores)
-        bonus = min(len(matches) * 0.05, 0.20)
+        bonus = min(len({m['group'] for m in matches}) * 0.05, 0.20)
         return min(base + bonus, 1.0)
 
     def _ast_to_score(self, features: dict) -> float:
