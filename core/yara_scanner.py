@@ -6,6 +6,7 @@ Returns matched rules with CWE, severity, and description.
 """
 
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -17,6 +18,29 @@ SEVERITY_MAP = {
     'LOW'     : 1,
     'INFO'    : 0,
 }
+
+
+# Strings and characters are matched first, so "http://..." is not taken for a comment
+_COMMENT_OR_TEXT = re.compile(
+    r"""
+      (?P<text> R"(?P<d>[^()\\\s]{0,16})\(.*?\)(?P=d)"     # C++ raw string
+              | "(?:\\.|[^"\\\n])*"                        # string
+              | '(?:\\.|[^'\\\n])+'                        # character
+      )
+    | //(?:\\\r?\n|[^\n])*                                 # line comment
+    | /\*.*?(?:\*/|\Z)                                     # block comment
+    """,
+    re.DOTALL | re.VERBOSE,
+)
+
+
+def strip_comments(code: str) -> str:
+    """Blanks out C/C++ comments. Line numbers stay the same."""
+    def blank(m):
+        if m.group('text') is not None:
+            return m.group()
+        return ' ' + '\n' * m.group().count('\n')
+    return _COMMENT_OR_TEXT.sub(blank, code)
 
 
 def compile_rules(rules_dir: str = 'rules/custom'):
@@ -34,9 +58,12 @@ def compile_rules(rules_dir: str = 'rules/custom'):
     return yara.compile(filepaths=rule_files)
 
 
-def scan_code(code: str, rules) -> list:
+def scan_code(code: str, rules, ignore_comments: bool = True) -> list:
     if not rules:
         return []
+
+    if ignore_comments:
+        code = strip_comments(code)
 
     with tempfile.NamedTemporaryFile(
         mode='w', suffix='.c',
@@ -122,3 +149,14 @@ if __name__ == '__main__':
     matches = scan_code(test_code, rules)
     print(format_yara_results(matches))
     print(f"Highest severity: {get_highest_severity(matches)}")
+
+    # Comments must neither trigger a rule nor switch one off
+    real = 'void f(void) { char b[9]; char *p = getenv("X"); strcpy(b, p); }'
+    noise = 'int f(void) { return 0; }'
+    names = lambda c, **k: sorted(m['rule'] for m in scan_code(c, rules, **k))
+    ok = (
+        names(noise + ' // avoid strcpy(') == names(noise) == [] and
+        names(noise + ' // avoid strcpy(', ignore_comments=False) != [] and
+        names(real + ' /* check this, use strncpy( */') == names(real) != []
+    )
+    print(f"Comment test: {'PASSED' if ok else 'FAILED'}")
