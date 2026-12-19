@@ -145,7 +145,10 @@ def render_score_breakdown(result: dict, severity: dict):
     st.subheader('Scanner Breakdown')
     scores = result.get('individual_scores', {})
     for key in ('codebert', 'gnn', 'yara', 'ast'):
-        v = float(scores.get(key, 0.0))
+        if key not in scores:
+            st.write(f"**{key.upper()}**: not available")
+            continue
+        v = float(scores[key])
         st.write(f"**{key.upper()}**: `{v:.3f}`")
         st.progress(min(max(v, 0.0), 1.0))
 
@@ -217,6 +220,7 @@ def build_report(code: str, result: dict, severity: dict, fix_result: dict | Non
     if fix_result:
         report.append('\n## AI Suggested Fix\n')
         report.append(f"Provider: {fix_result.get('provider', 'unknown')}\n")
+        report.append(f"Check: {fix_result.get('validation', 'unknown')}\n")
         report.append('```\n' + fix_result.get('fixed_code', '')[:6000] + '\n```\n')
 
     return ''.join(report)
@@ -299,7 +303,7 @@ def scanner_page():
 
         if st.session_state.get('fix_result'):
             fix = st.session_state['fix_result']
-            st.caption(f"Provider: {fix.get('provider', 'unknown')} | Success: {fix.get('success')}")
+            st.caption(f"Provider: {fix.get('provider', 'unknown')} | Success: {fix.get('success')} | {fix.get('validation', '')}")
             c1, c2 = st.columns(2)
             with c1:
                 st.markdown('**Original**')

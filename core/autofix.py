@@ -22,6 +22,9 @@ except ImportError:
     print("  Warning: python-dotenv not installed; using OS env vars only.")
 
 
+from core.yara_scanner import strip_comments
+
+
 # ── Config ────────────────────────────────────────────────────────────────────
 GROQ_MODEL = 'llama-3.3-70b-versatile'
 
@@ -184,15 +187,8 @@ FIXED CODE:
         return False
 
 
-    def _compile_check_c(self, code: str) -> tuple[bool, str]:
-        """
-        Optional compile check (syntax-level) if compiler exists.
-        Returns (ok, message).
-        """
-        compiler = shutil.which("gcc") or shutil.which("clang")
-        if not compiler:
-            return True, "No gcc/clang available; compile check skipped"
-
+    def _compiles(self, compiler: str, code: str) -> tuple[bool, str]:
+        """Runs a syntax-only compile. Returns (ok, compiler message)."""
         tmp_c = None
         try:
             with tempfile.NamedTemporaryFile(mode="w", suffix=".c", delete=False, encoding="utf-8") as f:
@@ -202,21 +198,39 @@ FIXED CODE:
             proc = subprocess.run(
                 [compiler, "-fsyntax-only", tmp_c],
                 capture_output=True,
-                text=True
+                text=True,
+                timeout=20
             )
-            if proc.returncode == 0:
-                return True, "Compile syntax check passed"
-
-            err = (proc.stderr or proc.stdout or "").strip()
-            return False, f"Compile check failed: {err[:500]}"
-        except Exception as e:
-            return False, f"Compile check error: {e}"
+            return proc.returncode == 0, (proc.stderr or proc.stdout or "").strip()
         finally:
             if tmp_c and os.path.exists(tmp_c):
                 try:
                     os.unlink(tmp_c)
-                except Exception:
+                except OSError:
                     pass
+
+    def _compile_check_c(self, original: str, fixed: str) -> tuple:
+        """
+        Returns (result, message): True = compiles, False = the fix broke it,
+        None = could not be checked.
+        """
+        compiler = shutil.which("gcc") or shutil.which("clang")
+        if not compiler:
+            return None, "compile NOT checked: gcc/clang not installed"
+
+        try:
+            ok, err = self._compiles(compiler, fixed)
+            if ok:
+                return True, "compile check passed"
+
+            # A single function often needs types from its project. If the
+            # original does not compile alone either, the fix is not to blame.
+            if not self._compiles(compiler, original)[0]:
+                return None, "compile NOT checked: code does not compile on its own"
+
+            return False, f"Compile check failed: {err[:500]}"
+        except Exception as e:
+            return None, f"compile NOT checked: {e}"
 
     def _validate_fixed_code(self, original: str, fixed: str) -> tuple[bool, str]:
         """Consolidated validator before accepting LLM output."""
@@ -232,11 +246,11 @@ FIXED CODE:
         if not self._balanced_braces(fixed):
             return False, "Unbalanced brackets/braces/parentheses"
 
-        ok, msg = self._compile_check_c(fixed)
-        if not ok:
+        ok, msg = self._compile_check_c(original, fixed)
+        if ok is False:
             return False, msg
 
-        return True, "Validation passed"
+        return True, f"Basic checks passed, {msg}"
 
     def _generate_diff(self, original: str, fixed: str) -> list:
         """
@@ -329,8 +343,19 @@ FIXED CODE:
                 print("  Falling back to rule-based fixes")
 
         fallback = self._fallback_fix(code, cwe)
-        fallback['validation'] = 'Fallback mode'
+        if fallback['success']:
+            fallback['validation'] = 'Simple rule-based fix, please review'
+        else:
+            fallback['validation'] = 'No automatic fix available'
         return fallback
+
+    def _is_local_array(self, name: str, code: str) -> bool:
+        """True if name is declared as a char array, so sizeof(name) is its size."""
+        return re.search(
+            r'(?:^|[;{}])\s*(?:(?:static|unsigned|signed)\s+)*char\b[^;()*]*\b'
+            + re.escape(name) + r'\s*\[',
+            strip_comments(code)
+        ) is not None
 
     def _fallback_fix(self, code: str, cwe: str) -> dict:
         """
@@ -340,32 +365,42 @@ FIXED CODE:
         fixed = code
 
         if cwe in ('CWE-119', 'CWE-120'):
+            # sizeof() gives the buffer size only for real arrays, not pointers
+            def if_array(replacement):
+                def apply(m):
+                    if self._is_local_array(m.group('dst'), code):
+                        return m.expand(replacement)
+                    return m.group()
+                return apply
+
+            # snprintf always ends the string with a zero byte, strncpy does not
             fixed = re.sub(
-                r'strcpy\s*\((\w+)\s*,\s*(\w+)\s*\)',
-                r'strncpy(\1, \2, sizeof(\1)-1)',
+                r'(?m)(?P<pre>(?:^|[;{})])\s*)strcpy\s*\((?P<dst>\w+)\s*,\s*(?P<src>\w+)\s*\)\s*;',
+                if_array(r'\g<pre>snprintf(\g<dst>, sizeof(\g<dst>), "%s", \g<src>);'),
                 fixed
             )
             fixed = re.sub(
-                r'gets\s*\((\w+)\s*\)',
-                r'fgets(\1, sizeof(\1), stdin)',
+                r'\bgets\s*\(\s*(?P<dst>\w+)\s*\)',
+                if_array(r'fgets(\g<dst>, sizeof(\g<dst>), stdin)'),
                 fixed
             )
             fixed = re.sub(
-                r'sprintf\s*\((\w+)\s*,',
-                r'snprintf(\1, sizeof(\1),',
+                r'\bsprintf\s*\(\s*(?P<dst>\w+)\s*,',
+                if_array(r'snprintf(\g<dst>, sizeof(\g<dst>),'),
                 fixed
             )
 
         elif cwe == 'CWE-476':
+            leave = 'return;' if re.search(r'\bvoid\s+\w+\s*\(', code) else 'return 0;'
             fixed = re.sub(
                 r'((\w+)\s*=\s*malloc\([^;]+;)',
-                r'\1\n    if (\2 == NULL) { return; }  /* NULL check added */',
+                r'\1\n    if (\2 == NULL) { ' + leave + r' }  /* NULL check added */',
                 fixed
             )
 
         elif cwe == 'CWE-416':
             fixed = re.sub(
-                r'free\s*\((\w+)\s*\)\s*;',
+                r'\bfree\s*\((\w+)\s*\)\s*;',
                 r'free(\1);\n    \1 = NULL;  /* prevent use-after-free */',
                 fixed
             )
@@ -378,7 +413,8 @@ FIXED CODE:
             )
 
         diff = self._generate_diff(code, fixed)
-        changed = fixed.strip() != code.strip()
+        # A change that only adds comments is not a fix
+        changed = ''.join(strip_comments(fixed).split()) != ''.join(strip_comments(code).split())
 
         return {
             'original_code': code,
