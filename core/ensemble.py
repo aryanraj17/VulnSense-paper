@@ -92,17 +92,6 @@ class CodeBERTScanner:
                 self.label_map = json.load(f)
                 self.idx_to_cwe = {v: k for k, v in self.label_map.items()}
 
-    def _calibrate_score(self, raw_prob: float) -> float:
-        if raw_prob >= 0.95:
-            return 0.90
-        if raw_prob >= 0.80:
-            return 0.75
-        if raw_prob >= 0.60:
-            return 0.55
-        if raw_prob >= 0.40:
-            return 0.35
-        return raw_prob
-
     def predict(self, code: str) -> dict:
         self._ensure_loaded()
         if not self.binary_model or not self.tokenizer or not self.torch:
@@ -121,7 +110,7 @@ class CodeBERTScanner:
             with self.torch.no_grad():
                 binary_outputs = self.binary_model(**inputs)
                 binary_probs = self.torch.softmax(binary_outputs.logits, dim=1)
-                vuln_prob = self._calibrate_score(float(binary_probs[0][1].cpu()))
+                vuln_prob = float(binary_probs[0][1].cpu())
 
             cwe_prediction = 'Unknown'
             cwe_confidence = 0.0
